@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AFTELLEN NAAR 2/12/25 NVAO</title>
+<link rel="icon" href="https://cdn.jsdelivr.net/gh/tabler/tabler-icons/icons/calendar-event.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+<style>
+  :root { --bg:#0b1220; --accent:#6366f1; --card:#111827; --muted:#94a3b8; --text:#e6eef8; }
+  html,body { height:100%; margin:0; font-family: Inter, system-ui, Arial, sans-serif; background:linear-gradient(135deg,var(--bg),#111827); color:var(--text); display:flex; align-items:center; justify-content:center; }
+  .wrap { max-width:900px; width:94%; padding:28px; border-radius:22px; background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)); box-shadow: 0 10px 30px rgba(2,6,23,0.7); animation: fadeIn 1.2s ease-out; }
+  h1 { margin:0 0 8px 0; font-size:24px; color:var(--text); }
+  p.sub { margin:0 0 22px 0; color:var(--muted); }
+  .digits { display:flex; gap:16px; flex-wrap:wrap; justify-content:space-between; }
+  .block { background: rgba(255,255,255,0.06); padding:18px 24px; border-radius:14px; min-width:150px; text-align:center; transition: transform 0.3s ease; }
+  .block:hover { transform: scale(1.06); }
+  .num { font-size:46px; font-weight:700; margin:0; color:var(--accent); }
+  .label { margin:6px 0 0 0; color:var(--muted); font-size:15px; }
+  .icon { display:block; margin:0 auto 8px auto; font-size:24px; color:var(--accent); }
+  .meta { margin-top:18px; color:var(--muted); font-size:13px; }
+  .actions { margin-top:22px; display:flex; gap:12px; flex-wrap:wrap; }
+  .btn { padding:10px 16px; border-radius:10px; border:none; cursor:pointer; font-size:14px; font-weight:500; color:white; background:var(--accent); text-decoration:none; display:inline-flex; align-items:center; gap:8px; transition: background 0.3s ease; }
+  .btn:hover { background:#4f46e5; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:translateY(0);} }
+  @keyframes pulse { 0%,100%{ transform: scale(1);} 50%{ transform: scale(1.1);} }
+  .finished { text-align:center; font-size:26px; font-weight:600; color:#22c55e; animation:pulse 1.5s infinite; }
+</style>
+</head>
+<body>
+  <div class="wrap" role="region" aria-label="Aftelklok naar 2 december 2025 09:00 Europe/Brussels">
+    <h1>Aftellen naar <strong>2 december 2025 — 09:00 (Europe/Brussels)</strong></h1>
+    <p class="sub">Live aftelling — tijdzone: Europe/Brussels</p>
+
+    <div class="digits" id="digits">
+      <div class="block"><i class="lucide lucide-calendar icon"></i><p class="num" id="days">--</p><p class="label">dagen</p></div>
+      <div class="block"><i class="lucide lucide-clock icon"></i><p class="num" id="hours">--</p><p class="label">uren</p></div>
+      <div class="block"><i class="lucide lucide-hourglass icon"></i><p class="num" id="minutes">--</p><p class="label">minuten</p></div>
+      <div class="block"><i class="lucide lucide-timer icon"></i><p class="num" id="seconds">--</p><p class="label">seconden</p></div>
+    </div>
+
+    <div class="actions">
+      <a id="googleCal" class="btn" target="_blank"><i class="lucide lucide-calendar-plus"></i> Google Calendar</a>
+      <a id="icsDownload" class="btn" download="aftel-event.ics"><i class="lucide lucide-download"></i> Download .ics</a>
+    </div>
+
+    <div class="meta" id="meta">Huidige tijd: --</div>
+  </div>
+
+<script>
+(function(){
+  const targetIso = "2025-12-02T09:00:00+01:00";
+  const target = new Date(targetIso);
+
+  const el = {
+    days: document.getElementById('days'),
+    hours: document.getElementById('hours'),
+    minutes: document.getElementById('minutes'),
+    seconds: document.getElementById('seconds'),
+    meta: document.getElementById('meta'),
+    digits: document.getElementById('digits'),
+  };
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+
+  function update(){
+    const now = new Date();
+    let diff = Math.max(0, target.getTime() - now.getTime());
+    const totalSeconds = Math.floor(diff / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    el.days.textContent = days;
+    el.hours.textContent = pad(hours);
+    el.minutes.textContent = pad(minutes);
+    el.seconds.textContent = pad(seconds);
+
+    const nowStr = now.toLocaleString('nl-NL', { timeZoneName: 'short' });
+    el.meta.textContent = 'Huidige tijd (browser): ' + nowStr;
+
+    if (diff <= 0) {
+      clearInterval(interval);
+      el.digits.innerHTML = '<div class="finished">🎉 Het is zover! 2 december 2025, 09:00 🎉</div>';
+    }
+  }
+
+  update();
+  const interval = setInterval(update, 1000);
+
+  // Google Calendar link
+  const gStart = "20251202T080000Z"; // 09:00 CET = 08:00 UTC
+  const gEnd   = "20251202T090000Z"; // duur 1 uur
+  const gLink = `https://www.google.com/calendar/render?action=TEMPLATE&text=Aftelmoment&dates=${gStart}/${gEnd}&details=Aftellen+naar+2+december+2025+om+09:00+CET&ctz=Europe/Brussels`;
+  document.getElementById('googleCal').href = gLink;
+
+  // ICS download
+  const icsContent = `BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+DTSTART:20251202T080000Z
+DTEND:20251202T090000Z
+SUMMARY:Aftelmoment
+DESCRIPTION:Aftellen naar 2 december 2025 om 09:00 CET
+END:VEVENT
+END:VCALENDAR`;
+  const blob = new Blob([icsContent], {type:'text/calendar'});
+  document.getElementById('icsDownload').href = URL.createObjectURL(blob);
+})();
+</script>
+</body>
+</html>
